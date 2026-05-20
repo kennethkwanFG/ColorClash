@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Color Clash</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="game-container">
+    <h1 class="title">COLOR CLASH</h1>
+    <div class="stats">
+      <span class="stat">Score: <span id="score">0</span></span>
+      <span class="stat">Moves: <span id="moves">0</span></span>
+    </div>
+    <div id="board" class="board"></div>
+    <div class="controls">
+      <span id="group-size" class="group-indicator">Group Size: 0</span>
+      <button id="new-game" class="btn-new-game">New Game</button>
+    </div>
+    <div id="overlay" class="overlay hidden">
+      <div class="overlay-content">
+        <h2 id="overlay-title"></h2>
+        <p id="overlay-message"></p>
+        <button id="play-again" class="btn-new-game">Play Again</button>
+      </div>
+    </div>
+  </div>
+  <script src="game.js"></script>
+</body>
+</html>

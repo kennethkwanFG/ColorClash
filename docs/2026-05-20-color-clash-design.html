@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Color Clash — Game Design Document</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface-2: #334155;
+    --text: #e2e8f0;
+    --text-muted: #94a3b8;
+    --accent: #3b82f6;
+    --accent-glow: rgba(59, 130, 246, 0.15);
+    --red: #ef4444;
+    --blue: #3b82f6;
+    --green: #22c55e;
+    --yellow: #eab308;
+    --border: #475569;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    padding: 0;
+  }
+
+  .hero {
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 50%, #1a1a2e 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 4rem 2rem 3rem;
+    text-align: center;
+  }
+
+  .hero h1 {
+    font-size: 3rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    background: linear-gradient(135deg, #60a5fa, #a78bfa, #f472b6);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 0.5rem;
+  }
+
+  .hero .subtitle {
+    font-size: 1.2rem;
+    color: var(--text-muted);
+    margin-bottom: 1.5rem;
+  }
+
+  .hero .meta {
+    display: flex;
+    gap: 2rem;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .hero .meta span {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    background: var(--surface);
+    padding: 0.35rem 1rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+  }
+
+  .container {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 2rem 2rem 4rem;
+  }
+
+  section {
+    margin-bottom: 3rem;
+  }
+
+  h2 {
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--surface-2);
+    color: #f1f5f9;
+  }
+
+  h3 {
+    font-size: 1.15rem;
+    font-weight: 600;
+    margin: 1.5rem 0 0.75rem;
+    color: #cbd5e1;
+  }
+
+  p { margin-bottom: 1rem; color: var(--text); }
+
+  ul, ol {
+    margin: 0.5rem 0 1rem 1.5rem;
+    color: var(--text);
+  }
+
+  li { margin-bottom: 0.4rem; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .card.highlight {
+    border-color: var(--accent);
+    box-shadow: 0 0 20px var(--accent-glow);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1rem 0;
+    font-size: 0.95rem;
+  }
+
+  th {
+    background: var(--surface-2);
+    color: #e2e8f0;
+    padding: 0.75rem 1rem;
+    text-align: left;
+    font-weight: 600;
+    border: 1px solid var(--border);
+  }
+
+  td {
+    padding: 0.65rem 1rem;
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+
+  tr:nth-child(even) td { background: rgba(30, 41, 59, 0.5); }
+
+  .color-swatch {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    vertical-align: middle;
+    margin-right: 6px;
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+
+  .grid-preview {
+    font-family: 'Courier New', monospace;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    line-height: 1.6;
+    white-space: pre;
+    overflow-x: auto;
+  }
+
+  .flow-steps {
+    display: flex;
+    gap: 0;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin: 1.5rem 0;
+  }
+
+  .flow-step {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.75rem 1.2rem;
+    font-size: 0.9rem;
+    text-align: center;
+    min-width: 120px;
+  }
+
+  .flow-arrow {
+    color: var(--accent);
+    font-size: 1.3rem;
+    padding: 0 0.5rem;
+  }
+
+  .scope-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+
+  .scope-in {
+    border-color: var(--green);
+  }
+
+  .scope-in h3 { color: var(--green); margin-top: 0; }
+
+  .scope-out {
+    border-color: var(--red);
+    opacity: 0.7;
+  }
+
+  .scope-out h3 { color: var(--red); margin-top: 0; }
+
+  .color-cards {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    margin: 1.5rem 0;
+    flex-wrap: wrap;
+  }
+
+  .color-card {
+    width: 80px;
+    height: 100px;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-weight: 700;
+    font-size: 0.75rem;
+    color: white;
+    border: 2px solid rgba(255,255,255,0.3);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    text-shadow: 0 1px 3px rgba(0,0,0,0.4);
+  }
+
+  .color-card .symbol { font-size: 1.8rem; }
+
+  .scoring-example {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    margin: 1rem 0;
+    flex-wrap: wrap;
+  }
+
+  .score-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem 1.5rem;
+    text-align: center;
+  }
+
+  .score-box .multiplier {
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: var(--accent);
+  }
+
+  .score-box .label {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-top: 0.25rem;
+  }
+
+  @media (max-width: 640px) {
+    .hero h1 { font-size: 2rem; }
+    .scope-grid { grid-template-columns: 1fr; }
+    .hero .meta { flex-direction: column; align-items: center; gap: 0.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>Color Clash</h1>
+  <p class="subtitle">A Card Puzzle Game — Design Document</p>
+  <div class="meta">
+    <span>📅 May 20, 2026</span>
+    <span>🎮 Single Player</span>
+    <span>🛠 HTML / CSS / JS</span>
+    <span>✅ Approved</span>
+  </div>
+</div>
+
+<div class="container">
+
+  <section>
+    <h2>Overview</h2>
+    <div class="card highlight">
+      <p>A single-player card puzzle game. A <strong>5×5 grid</strong> of colored cards is presented to the player. The goal is to <strong>clear the entire board</strong> by clicking connected groups of 3 or more same-color cards. If no valid groups remain, the game is over.</p>
+      <p style="margin-bottom:0">Runs by opening a single HTML file — no server, no dependencies, no build step.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>The Cards</h2>
+    <p>Four colors, each with a unique symbol for accessibility:</p>
+    <div class="color-cards">
+      <div class="color-card" style="background: #ef4444;"><span class="symbol">▲</span>Red</div>
+      <div class="color-card" style="background: #3b82f6;"><span class="symbol">●</span>Blue</div>
+      <div class="color-card" style="background: #22c55e;"><span class="symbol">★</span>Green</div>
+      <div class="color-card" style="background: #eab308;"><span class="symbol">◆</span>Yellow</div>
+    </div>
+    <table>
+      <thead><tr><th>Color</th><th>Symbol</th><th>Card Color</th></tr></thead>
+      <tbody>
+        <tr><td><span class="color-swatch" style="background:#ef4444"></span> Red</td><td>Triangle ▲</td><td>#EF4444</td></tr>
+        <tr><td><span class="color-swatch" style="background:#3b82f6"></span> Blue</td><td>Circle ●</td><td>#3B82F6</td></tr>
+        <tr><td><span class="color-swatch" style="background:#22c55e"></span> Green</td><td>Star ★</td><td>#22C55E</td></tr>
+        <tr><td><span class="color-swatch" style="background:#eab308"></span> Yellow</td><td>Diamond ◆</td><td>#EAB308</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>Core Mechanics</h2>
+
+    <h3>Turn Flow</h3>
+    <div class="flow-steps">
+      <div class="flow-step">🖱 Hover<br><small>Highlight group</small></div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step">👆 Click<br><small>Clear group (3+)</small></div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step">⬇ Gravity<br><small>Cards fall down</small></div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step">↔ Collapse<br><small>Columns merge</small></div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step">🔍 Check<br><small>Win or game over</small></div>
+    </div>
+
+    <div class="card">
+      <ol>
+        <li><strong>Hover</strong> — Hovering over a card highlights all connected same-color cards (flood-fill, horizontal + vertical adjacency)</li>
+        <li><strong>Click</strong> — Clicking a highlighted group of 3+ cards clears them from the board</li>
+        <li><strong>Gravity</strong> — Cards above gaps fall downward to fill empty spaces</li>
+        <li><strong>Collapse</strong> — Completely empty columns collapse toward the center</li>
+        <li><strong>Repeat</strong> — Continue until board is cleared or no valid moves remain</li>
+      </ol>
+    </div>
+
+    <h3>Win &amp; Lose</h3>
+    <ul>
+      <li><strong>Win:</strong> All 25 cards cleared from the board 🎉</li>
+      <li><strong>Lose:</strong> No connected group of 3+ same-color cards exists anywhere 💀</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Scoring</h2>
+    <p>Base rate of <strong>10 points per card</strong>, with multipliers for larger groups:</p>
+    <div class="scoring-example">
+      <div class="score-box">
+        <div class="multiplier">1×</div>
+        <div class="label">3 cards = 30 pts</div>
+      </div>
+      <div class="score-box">
+        <div class="multiplier">1.5×</div>
+        <div class="label">4 cards = 60 pts</div>
+      </div>
+      <div class="score-box">
+        <div class="multiplier">2×</div>
+        <div class="label">5+ cards = 100+ pts</div>
+      </div>
+    </div>
+    <p>A <strong>move counter</strong> tracks total clicks made throughout the game.</p>
+  </section>
+
+  <section>
+    <h2>UI Layout</h2>
+    <div class="grid-preview">┌─────────────────────────────┐
+│        COLOR CLASH          │
+│   Score: 0    Moves: 0      │
+├─────────────────────────────┤
+│                             │
+│    [C] [C] [C] [C] [C]     │
+│    [C] [C] [C] [C] [C]     │
+│    [C] [C] [C] [C] [C]     │
+│    [C] [C] [C] [C] [C]     │
+│    [C] [C] [C] [C] [C]     │
+│                             │
+│        [New Game]           │
+├─────────────────────────────┤
+│  Group Size: 0              │
+└─────────────────────────────┘</div>
+
+    <h3>Elements</h3>
+    <ul>
+      <li><strong>Header:</strong> Game title "COLOR CLASH"</li>
+      <li><strong>Stats bar:</strong> Current score + move counter</li>
+      <li><strong>Grid:</strong> 5×5 centered card grid (~80×100px cards)</li>
+      <li><strong>Group indicator:</strong> Shows size of currently hovered group</li>
+      <li><strong>New Game button:</strong> Resets the board</li>
+      <li><strong>Win/Lose overlay:</strong> Modal with final score + "Play Again"</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Visual Design</h2>
+    <div class="card">
+      <ul>
+        <li><strong>Cards:</strong> Rounded corners (8px), soft drop shadow, white border</li>
+        <li><strong>Hover:</strong> Connected group scales up (1.05×) with color-matched glow</li>
+        <li><strong>Clear animation:</strong> Fade out + shrink (0.3s ease)</li>
+        <li><strong>Gravity animation:</strong> Smooth slide down (0.3s ease)</li>
+        <li><strong>Background:</strong> Dark gradient (#1a1a2e → #16213e)</li>
+        <li><strong>Font:</strong> System sans-serif stack</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2>Technical Architecture</h2>
+
+    <table>
+      <thead><tr><th>File</th><th>Responsibility</th></tr></thead>
+      <tbody>
+        <tr><td><code>index.html</code></td><td>Page structure, grid container, overlays</td></tr>
+        <tr><td><code>style.css</code></td><td>All styling, animations, responsive layout</td></tr>
+        <tr><td><code>game.js</code></td><td>Game state, logic, rendering, event handling</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Key Functions</h3>
+    <table>
+      <thead><tr><th>Function</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td><code>initBoard()</code></td><td>Generate random 5×5 grid, render to DOM</td></tr>
+        <tr><td><code>getGroup(r, c)</code></td><td>Flood-fill to find connected same-color cards</td></tr>
+        <tr><td><code>highlightGroup()</code></td><td>Visual feedback on hover</td></tr>
+        <tr><td><code>clearGroup()</code></td><td>Remove cards, update score, trigger animations</td></tr>
+        <tr><td><code>applyGravity()</code></td><td>Move cards down to fill gaps</td></tr>
+        <tr><td><code>collapseColumns()</code></td><td>Shift empty columns toward center</td></tr>
+        <tr><td><code>checkGameOver()</code></td><td>Scan board for any group ≥ 3</td></tr>
+        <tr><td><code>checkWin()</code></td><td>Check if board is empty</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Event Flow</h3>
+    <div class="flow-steps">
+      <div class="flow-step">mouseover<br><small>→ getGroup()</small></div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step">highlight<br><small>→ show group</small></div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step">click<br><small>→ clearGroup()</small></div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step">gravity<br><small>→ collapse</small></div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step">check state<br><small>→ win/lose?</small></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Scope</h2>
+    <div class="scope-grid">
+      <div class="card scope-in">
+        <h3>✅ In Scope</h3>
+        <ul>
+          <li>Single 5×5 board with 4 colors</li>
+          <li>Click-to-clear group mechanic</li>
+          <li>Gravity + column collapse</li>
+          <li>Score + move tracking</li>
+          <li>Win/lose detection &amp; overlay</li>
+          <li>New game restart</li>
+          <li>Hover feedback with group size</li>
+          <li>Smooth CSS animations</li>
+        </ul>
+      </div>
+      <div class="card scope-out">
+        <h3>❌ Out of Scope</h3>
+        <ul>
+          <li>Levels or difficulty progression</li>
+          <li>Sound effects</li>
+          <li>High score persistence</li>
+          <li>Undo functionality</li>
+          <li>Mobile touch optimization</li>
+          <li>Configurable grid/colors</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+</body>
+</html>
